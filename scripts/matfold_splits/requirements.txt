@@ -1,0 +1,8 @@
+# Environment that reproduces all 40 splits (Python 3.12). pymatgen and spglib set the symmetry
+# labels: pymatgen >= 2026.3.23 changes one jdft2d point group and with it the pointgroup split.
+MatFold==1.3.3
+pymatgen==2025.10.7
+spglib==2.7.0
+numpy==2.5.5
+pandas==3.1.1
+scipy==1.18.1

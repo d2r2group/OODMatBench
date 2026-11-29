@@ -1,0 +1,163 @@
+# Checks and scores a submission pull request (a new models/<name>/, see CONTRIBUTING.md) and
+# posts the result as one comment per pull request, updated on every push.
+#
+# pull_request_target runs this file and the oodmatbench code of the BASE branch, never the pull
+# request's versions, so a pull request cannot change the check it is checked with. The job checks
+# out the base commit, installs it before anything from the pull request is on disk, then copies
+# in only the submitted models/<name>/ (regular files only) and reads it as data with the base's
+# `oodmatbench validate` and `oodmatbench score`. Nothing from the pull request is executed, so
+# the job can hold the write token it needs to comment, also for pull requests from forks.
+# tests/test_ci.py checks these rules.
+name: Validate submission
+
+on:
+  pull_request_target:
+    paths: ["models/**"]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: validate-submission-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PR: ${{ github.event.pull_request.number }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Check out the base commit (the scoring code)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+
+      # no cache: a cache written by a job that also holds pull request files could be poisoned
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          enable-cache: false
+
+      - name: Install the package (runtime dependencies only)
+        run: uv sync --locked --no-default-groups
+
+      - name: Find the submitted model
+        id: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p comment
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" \
+            --jq '.[] | .filename, (.previous_filename // empty)' > changed.txt
+          set +e
+          model=$(uv run --no-sync python -m oodmatbench.ci model --problems problems.txt \
+            --notes notes.txt < changed.txt)
+          status=$?
+          set -e
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          echo "model=$model" >> "$GITHUB_OUTPUT"
+
+      - name: Copy in models/<name>/ from the pull request
+        id: copy
+        if: steps.files.outputs.status == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODEL: ${{ steps.files.outputs.model }}
+        run: |
+          fail() { echo "$1" | tee -a problems.txt; exit 1; }
+          git fetch --no-tags --depth=1 \
+            "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+            "refs/pull/$PR/head"
+          [ "$(git rev-parse FETCH_HEAD)" = "$HEAD_SHA" ] \
+            || fail "the pull request has a newer commit than $HEAD_SHA; its own run checks it"
+          git cat-file -e "FETCH_HEAD:models/$MODEL" 2>/dev/null \
+            || fail "the pull request removes models/$MODEL/; only maintainers remove a model"
+          # regular files only: a symlink could point the scoring code at files outside the model
+          others=$(git ls-tree -r FETCH_HEAD -- "models/$MODEL" | awk '$1 != "100644" && $1 != "100755" {print $4}')
+          [ -z "$others" ] || fail "models/$MODEL/ may hold regular files only, not: $others"
+          rm -rf "models/$MODEL"
+          git checkout FETCH_HEAD -- "models/$MODEL"
+
+      - name: oodmatbench validate
+        id: validate
+        if: steps.copy.outcome == 'success'
+        env:
+          MODEL: ${{ steps.files.outputs.model }}
+        run: |
+          set +e
+          uv run --no-sync oodmatbench validate "models/$MODEL" > validate.txt 2>&1
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+          cat validate.txt
+
+      - name: oodmatbench score
+        id: score
+        if: steps.validate.outputs.status == '0'
+        env:
+          MODEL: ${{ steps.files.outputs.model }}
+        run: |
+          set +e
+          uv run --no-sync oodmatbench score "models/$MODEL" --out score > score.out 2> score.err
+          status=$?
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          cat score.err
+          # the log goes into the comment only if scoring failed
+          [ "$status" = 0 ] || cat score.out score.err > score.log
+
+      - name: Assemble the comment
+        if: always()
+        env:
+          MODEL: ${{ steps.files.outputs.model }}
+        run: |
+          uv run --no-sync python -m oodmatbench.ci comment --sha "$HEAD_SHA" --run-url "$RUN_URL" \
+            --problems problems.txt --notes notes.txt --validate validate.txt --score-log score.log \
+            ${MODEL:+--score "score/$MODEL.md"} --out comment/comment.md
+          cat comment/comment.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Post or update the comment
+        if: always() && hashFiles('comment/comment.md') != ''
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
+        with:
+          script: |
+            const fs = require('fs');
+            const MARKER = '<!-- oodmatbench-submission -->';
+            const number = Number(process.env.PR);
+            const { owner, repo } = context.repo;
+            // a newer push has its own run, which may have commented already
+            const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: number });
+            if (pr.head.sha !== process.env.HEAD_SHA) {
+              core.info(`#${number} is at ${pr.head.sha}, not the checked ${process.env.HEAD_SHA}: skipped`);
+              return;
+            }
+            // oodmatbench.ci comment starts the body with MARKER and keeps it within GitHub's limit
+            const body = fs.readFileSync('comment/comment.md', 'utf8');
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner, repo, issue_number: number, per_page: 100,
+            });
+            const mine = comments.find(
+              (c) => c.user?.login === 'github-actions[bot]' && c.body?.startsWith(MARKER),
+            );
+            if (mine) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: mine.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number: number, body });
+            }
+
+      - name: Upload the score report
+        if: steps.score.outputs.status == '0'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: submission-score
+          path: score/
+          retention-days: 90
+
+      - name: Fail unless validated and scored
+        if: always()
+        env:
+          FILES: ${{ steps.files.outputs.status }}
+          VALIDATE: ${{ steps.validate.outputs.status }}
+          SCORE: ${{ steps.score.outputs.status }}
+        run: '[ "$FILES" = 0 ] && [ "$VALIDATE" = 0 ] && [ "$SCORE" = 0 ]'

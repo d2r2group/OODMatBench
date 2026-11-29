@@ -1,0 +1,10 @@
+# Environment of featurize.py (Python 3.12). The features are not symmetry labels, so this
+# pymatgen need not match scripts/matfold_splits/requirements.txt.
+matminer==0.10.1
+pymatgen==2026.10.24
+pymatgen-core==2026.10.31
+monty==2026.10.21
+scikit-learn==1.9.1
+numpy==2.5.5
+pandas==2.3.3
+scipy==1.18.1

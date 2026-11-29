@@ -1,0 +1,606 @@
+{
+ "jdft2d": {
+  "random": {
+   "matfold_split_type": "index",
+   "branch": "naive",
+   "offset": 1908,
+   "n_test_min": 1,
+   "n_test_min_reproducing": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ]
+  },
+  "composition": {
+   "matfold_split_type": "composition",
+   "branch": "naive",
+   "offset": 0,
+   "n_test_min": 1,
+   "n_test_min_reproducing": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ]
+  },
+  "chemsys": {
+   "matfold_split_type": "chemsys",
+   "branch": "naive",
+   "offset": 246,
+   "n_test_min": 1,
+   "n_test_min_reproducing": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ]
+  },
+  "sgnum": {
+   "matfold_split_type": "sgnum",
+   "branch": "naive",
+   "offset": 577,
+   "n_test_min": 10,
+   "n_test_min_reproducing": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ]
+  },
+  "pointgroup": {
+   "matfold_split_type": "pointgroup",
+   "branch": "search",
+   "offset": 663,
+   "n_test_min": 10,
+   "n_test_min_reproducing": [
+    10
+   ]
+  },
+  "crystalsys": {
+   "matfold_split_type": "crystalsys",
+   "branch": "naive",
+   "offset": 762,
+   "n_test_min": 10,
+   "n_test_min_reproducing": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ]
+  },
+  "elements": {
+   "matfold_split_type": "elements",
+   "branch": "search",
+   "offset": 920,
+   "n_test_min": 10,
+   "n_test_min_reproducing": [
+    10
+   ]
+  },
+  "ptgroups": {
+   "matfold_split_type": "periodictablegroups",
+   "branch": "search",
+   "offset": 1524,
+   "n_test_min": 7,
+   "n_test_min_reproducing": [
+    7
+   ]
+  }
+ },
+ "phonons": {
+  "random": {
+   "matfold_split_type": "index",
+   "branch": "naive",
+   "offset": 4463,
+   "n_test_min": 1,
+   "n_test_min_reproducing": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ]
+  },
+  "composition": {
+   "matfold_split_type": "composition",
+   "branch": "naive",
+   "offset": 0,
+   "n_test_min": 1,
+   "n_test_min_reproducing": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ]
+  },
+  "chemsys": {
+   "matfold_split_type": "chemsys",
+   "branch": "naive",
+   "offset": 623,
+   "n_test_min": 1,
+   "n_test_min_reproducing": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ]
+  },
+  "sgnum": {
+   "matfold_split_type": "sgnum",
+   "branch": "naive",
+   "offset": 1381,
+   "n_test_min": 10,
+   "n_test_min_reproducing": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ]
+  },
+  "pointgroup": {
+   "matfold_split_type": "pointgroup",
+   "branch": "search",
+   "offset": 1563,
+   "n_test_min": 10,
+   "n_test_min_reproducing": [
+    10
+   ]
+  },
+  "crystalsys": {
+   "matfold_split_type": "crystalsys",
+   "branch": "search",
+   "offset": 2341,
+   "n_test_min": 3,
+   "n_test_min_reproducing": [
+    3
+   ]
+  },
+  "elements": {
+   "matfold_split_type": "elements",
+   "branch": "search",
+   "offset": 3255,
+   "n_test_min": 8,
+   "n_test_min_reproducing": [
+    8
+   ]
+  },
+  "ptgroups": {
+   "matfold_split_type": "periodictablegroups",
+   "branch": "search",
+   "offset": 4305,
+   "n_test_min": 7,
+   "n_test_min_reproducing": [
+    7
+   ]
+  }
+ },
+ "perovskites": {
+  "random": {
+   "matfold_split_type": "index",
+   "branch": "naive",
+   "offset": 57695,
+   "n_test_min": 1,
+   "n_test_min_reproducing": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ]
+  },
+  "composition": {
+   "matfold_split_type": "composition",
+   "branch": "naive",
+   "offset": 0,
+   "n_test_min": 1,
+   "n_test_min_reproducing": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ]
+  },
+  "chemsys": {
+   "matfold_split_type": "chemsys",
+   "branch": "naive",
+   "offset": 5341,
+   "n_test_min": 1,
+   "n_test_min_reproducing": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ]
+  },
+  "sgnum": {
+   "matfold_split_type": "sgnum",
+   "branch": "naive",
+   "offset": 13811,
+   "n_test_min": 10,
+   "n_test_min_reproducing": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ]
+  },
+  "pointgroup": {
+   "matfold_split_type": "pointgroup",
+   "branch": "naive",
+   "offset": 15982,
+   "n_test_min": 10,
+   "n_test_min_reproducing": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ]
+  },
+  "crystalsys": {
+   "matfold_split_type": "crystalsys",
+   "branch": "search",
+   "offset": 20306,
+   "n_test_min": 1,
+   "n_test_min_reproducing": [
+    1
+   ]
+  },
+  "elements": {
+   "matfold_split_type": "elements",
+   "branch": "search",
+   "offset": 29508,
+   "n_test_min": 6,
+   "n_test_min_reproducing": [
+    6
+   ]
+  },
+  "ptgroups": {
+   "matfold_split_type": "periodictablegroups",
+   "branch": "search",
+   "offset": 36400,
+   "n_test_min": 2,
+   "n_test_min_reproducing": [
+    2
+   ]
+  }
+ },
+ "gvrh": {
+  "random": {
+   "matfold_split_type": "index",
+   "branch": "naive",
+   "offset": 13946,
+   "n_test_min": 1,
+   "n_test_min_reproducing": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ]
+  },
+  "composition": {
+   "matfold_split_type": "composition",
+   "branch": "naive",
+   "offset": 0,
+   "n_test_min": 1,
+   "n_test_min_reproducing": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ]
+  },
+  "chemsys": {
+   "matfold_split_type": "chemsys",
+   "branch": "naive",
+   "offset": 5489,
+   "n_test_min": 1,
+   "n_test_min_reproducing": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ]
+  },
+  "sgnum": {
+   "matfold_split_type": "sgnum",
+   "branch": "naive",
+   "offset": 11790,
+   "n_test_min": 10,
+   "n_test_min_reproducing": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ]
+  },
+  "pointgroup": {
+   "matfold_split_type": "pointgroup",
+   "branch": "search",
+   "offset": 14069,
+   "n_test_min": 10,
+   "n_test_min_reproducing": [
+    10
+   ]
+  },
+  "crystalsys": {
+   "matfold_split_type": "crystalsys",
+   "branch": "naive",
+   "offset": 18514,
+   "n_test_min": 10,
+   "n_test_min_reproducing": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ]
+  },
+  "elements": {
+   "matfold_split_type": "elements",
+   "branch": "naive",
+   "offset": 20641,
+   "n_test_min": 10,
+   "n_test_min_reproducing": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ]
+  },
+  "ptgroups": {
+   "matfold_split_type": "periodictablegroups",
+   "branch": "search",
+   "offset": 26,
+   "n_test_min": 3,
+   "n_test_min_reproducing": [
+    3
+   ]
+  }
+ },
+ "kvrh": {
+  "random": {
+   "matfold_split_type": "index",
+   "branch": "naive",
+   "offset": 25396,
+   "n_test_min": 1,
+   "n_test_min_reproducing": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ]
+  },
+  "composition": {
+   "matfold_split_type": "composition",
+   "branch": "naive",
+   "offset": 0,
+   "n_test_min": 1,
+   "n_test_min_reproducing": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ]
+  },
+  "chemsys": {
+   "matfold_split_type": "chemsys",
+   "branch": "naive",
+   "offset": 5489,
+   "n_test_min": 1,
+   "n_test_min_reproducing": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ]
+  },
+  "sgnum": {
+   "matfold_split_type": "sgnum",
+   "branch": "naive",
+   "offset": 13887,
+   "n_test_min": 10,
+   "n_test_min_reproducing": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ]
+  },
+  "pointgroup": {
+   "matfold_split_type": "pointgroup",
+   "branch": "search",
+   "offset": 17300,
+   "n_test_min": 10,
+   "n_test_min_reproducing": [
+    10
+   ]
+  },
+  "crystalsys": {
+   "matfold_split_type": "crystalsys",
+   "branch": "naive",
+   "offset": 11700,
+   "n_test_min": 10,
+   "n_test_min_reproducing": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ]
+  },
+  "elements": {
+   "matfold_split_type": "elements",
+   "branch": "naive",
+   "offset": 16152,
+   "n_test_min": 10,
+   "n_test_min_reproducing": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ]
+  },
+  "ptgroups": {
+   "matfold_split_type": "periodictablegroups",
+   "branch": "search",
+   "offset": 38057,
+   "n_test_min": 3,
+   "n_test_min_reproducing": [
+    3
+   ]
+  }
+ }
+}

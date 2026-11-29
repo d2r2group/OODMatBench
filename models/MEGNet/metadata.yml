@@ -1,0 +1,48 @@
+name: MEGNet
+input: structure
+submitted_by:
+  - name: Peter Schindler
+description: MatErials Graph Network (Chen et al. 2019), megnet 1.3.2.
+model_code: https://github.com/materialyzeai/megnet
+training_code:
+  location: hpc/MEGNet/
+  notes: regenerates the predictions from the archived trained models; the training script is not public
+paper: 10.1021/acs.chemmater.9b01294
+license: BSD-3-Clause
+date: 2026-11-22
+training_data:
+  external_data: false
+  declaration: none
+tuning: "none: megnet defaults"
+config:
+  representation: "crystal graph: all neighbours within 5 Å; 100 Gaussian distance features (width 0.5 Å)"
+  architecture: MEGNet, megnet 1.3.2 defaults
+  training:
+    loss: MSE
+    target_scaling: unscaled
+    optimizer: Adam
+    learning_rate: 5e-4, constant
+    epochs: ≤ 1000
+    batch_size: 32
+  selection: final epoch; early stop after 500 epochs without validation gain
+  notes: megnet writes the best-validation checkpoint but does not restore it
+matbench:
+  reference: matbench_v0.1_MegNet_kgcnn_v2.1.0
+  deviations: original megnet (ref. a KGCNN reimplementation); MSE, unscaled (ref. MAE, standardized); constant lr (ref. linear decay); 100 Gaussians (ref. 25); early stopping (ref. none)
+n_params: 167761
+hardware: CPU (TensorFlow found no GPU in the one surviving log)
+train_time: not recorded
+predictions:
+  source: >-
+    MEGNet.tar.gz results/megnet/<dataset>/<split>/preds_{train,val,test}.csv, regenerated with
+    hpc/MEGNet/ from the archived .hdf5 models (reproduce final_metrics.json)
+  id_mapping: mat_index as archived
+  y_std: none
+  train_set: zenodo
+  missing: none
+verified:
+  by: Peter Schindler
+  date: 2026-11-27
+  cells: all
+  max_abs_delta: 0.0
+  note: archived predictions match the canonical splits and targets and reproduce the archived metrics

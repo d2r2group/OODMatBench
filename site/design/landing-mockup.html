@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OODMatBench — landing mock-up</title>
+<!-- Static design mock-up (site/DESIGN.md §10). Fonts from Google Fonts here only; the site self-hosts them. -->
+<link rel="icon" href="../../assets/logo/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Lato:wght@900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #FBFAFD; --surface: #FFFFFF; --surface-2: #F4F2F8; --line: #E4E1EC;
+  --ink: #1E1B2E; --ink-2: #4A4560; --muted: #6E6987;
+  --accent: #751ED7; --accent-soft: #F1E9FC; --gold: #EDB900;
+  --ring: rgba(30, 27, 46, 0.4);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #100E18; --surface: #16141F; --surface-2: #1D1A28; --line: #2C2839;
+    --ink: #EEEBF5; --ink-2: #C4BFD3; --muted: #9690AB;
+    --accent: #A77BEB; --accent-soft: #2A1D45; --gold: #F2C94C;
+    --ring: rgba(238, 235, 245, 0.6);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #100E18; --surface: #16141F; --surface-2: #1D1A28; --line: #2C2839;
+  --ink: #EEEBF5; --ink-2: #C4BFD3; --muted: #9690AB;
+  --accent: #A77BEB; --accent-soft: #2A1D45; --gold: #F2C94C;
+  --ring: rgba(238, 235, 245, 0.6);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 400 16px/1.5 "IBM Plex Sans", system-ui, sans-serif;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.mono, td.num, .tip { font-family: "IBM Plex Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 16px; }
+
+/* header */
+header { border-bottom: 1px solid var(--line); background: var(--surface); position: sticky; top: 0; z-index: 5; }
+header .wrap { display: flex; align-items: center; gap: 24px; height: 60px; }
+.brand { flex: none; display: flex; align-items: center; gap: 10px; color: var(--ink); font: 900 20px/1 Lato, sans-serif; letter-spacing: -0.3px; }
+.brand:hover { text-decoration: none; }
+.brand img { height: 26px; }
+.brand .o1 { color: #EDB900; } .brand .od, .brand .b { color: #751ED7; }
+:root[data-theme="dark"] .brand .od, :root[data-theme="dark"] .brand .b { color: #A77BEB; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .brand .od, :root:not([data-theme="light"]) .brand .b { color: #A77BEB; } }
+nav { display: flex; gap: 4px; margin-left: auto; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+nav a { color: var(--ink-2); font-size: 14px; font-weight: 500; padding: 6px 10px; border-radius: 6px; white-space: nowrap; }
+nav a.active { color: var(--accent); background: var(--accent-soft); }
+nav a:hover { text-decoration: none; color: var(--ink); }
+.theme { border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); border-radius: 6px; width: 34px; height: 34px; cursor: pointer; font-size: 16px; flex: none; }
+
+/* hero */
+.hero { padding: 40px 0 24px; }
+.hero h1 { font: 900 40px/1.15 Lato, sans-serif; letter-spacing: -0.5px; margin: 0 0 12px; max-width: 760px; }
+.hero h1 em { font-style: normal; background: linear-gradient(transparent 68%, color-mix(in srgb, var(--gold) 55%, transparent) 68%); }
+.hero p { color: var(--ink-2); margin: 0; max-width: 760px; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.fact { background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 2px 12px; font-size: 14px; color: var(--ink-2); }
+.fact b { color: var(--ink); font-weight: 600; }
+
+/* panels */
+.grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+.panel h2 { font-size: 18px; font-weight: 600; margin: 0; }
+.panel .sub { color: var(--muted); font-size: 14px; margin: 2px 0 12px; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: transparent; color: var(--ink-2); font: 500 13px/1 "IBM Plex Sans", sans-serif; padding: 7px 12px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+.takeaway { margin: 12px 0 0; font-size: 14px; color: var(--ink-2); border-left: 3px solid var(--gold); padding-left: 10px; }
+.note { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+
+/* chart */
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { fill: var(--muted); font: 12px "IBM Plex Sans", sans-serif; }
+.chart .lbl { fill: var(--ink); font-weight: 500; }
+.chart .grid line { stroke: var(--line); }
+.chart .ref { stroke: var(--muted); stroke-dasharray: 4 3; }
+.chart .group text { fill: var(--ink-2); font-weight: 500; }
+.chart .group path { stroke: var(--line); fill: none; }
+.series { transition: opacity .15s; }
+.series path { fill: none; stroke-width: 2; }
+.series circle { stroke: var(--surface); stroke-width: 2; }
+.series .edge { stroke: var(--ring); stroke-width: 3.2; }
+.dim .series:not(.on) { opacity: 0.15; }
+.cross { stroke: var(--muted); stroke-width: 1; opacity: 0; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 12px; line-height: 1.45; color: var(--ink); box-shadow: 0 4px 16px rgba(0,0,0,.12); opacity: 0; transition: opacity .1s; min-width: 220px; z-index: 3; }
+.tip .h { font-family: "IBM Plex Sans", sans-serif; font-weight: 600; margin-bottom: 4px; }
+.tip .r { display: flex; gap: 8px; align-items: center; }
+.tip .r span:nth-child(2) { flex: 1; font-family: "IBM Plex Sans", sans-serif; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 0 1px var(--ring); flex: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--ink-2); margin-top: 6px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; cursor: default; }
+
+/* ranking table */
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; font-weight: 500; color: var(--muted); font-size: 12px; padding: 4px 6px; border-bottom: 1px solid var(--line); }
+td { padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+tr.row { cursor: default; }
+tr.row:hover, tr.row.on { background: var(--accent-soft); }
+td.rank { width: 44px; color: var(--ink-2); }
+td.model { white-space: nowrap; }
+td.model .dot { margin-right: 8px; vertical-align: -1px; }
+.badge { display: inline-block; font: 600 10px/1 "IBM Plex Mono", monospace; padding: 3px 5px; border-radius: 4px; margin-left: 6px; vertical-align: 1px; border: 1px solid currentColor; }
+.badge.composition { color: #BB5566; } .badge.structure { color: #004488; }
+:root[data-theme="dark"] .badge.structure { color: #6FA3DD; } :root[data-theme="dark"] .badge.composition { color: #E08A99; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .badge.structure { color: #6FA3DD; } :root:not([data-theme="light"]) .badge.composition { color: #E08A99; } }
+td.ci { width: 40%; }
+.cibar { position: relative; height: 14px; }
+.cibar .band { position: absolute; top: 5px; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--accent) 30%, transparent); }
+.cibar .pt { position: absolute; top: 2px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--surface); }
+td.num { text-align: right; white-space: nowrap; font-size: 13px; }
+
+/* sections */
+section { margin: 28px 0; }
+section > h2 { font-size: 20px; font-weight: 600; margin: 0 0 4px; }
+section > .sub { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
+.chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.chip { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; color: var(--ink); }
+.chip:hover { text-decoration: none; border-color: var(--accent); }
+.chip .top { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.chip .top .mono { font-weight: 500; }
+.chip .top .val { margin-left: auto; font: 500 14px "IBM Plex Mono", monospace; color: var(--ink-2); }
+.chip .bar { height: 4px; border-radius: 2px; margin: 8px 0; }
+.chip p { margin: 0; font-size: 13px; color: var(--ink-2); }
+.chip .grp { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; color: var(--ink); }
+.card:hover { text-decoration: none; border-color: var(--accent); }
+.card .name { font: 500 14px "IBM Plex Mono", monospace; }
+.card .target { color: var(--ink-2); font-size: 14px; margin: 2px 0 10px; }
+.card dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0; font-size: 13px; }
+.card dt { color: var(--muted); } .card dd { margin: 0; font-family: "IBM Plex Mono", monospace; text-align: right; }
+.card .best { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 13px; display: flex; align-items: center; gap: 6px; color: var(--ink-2); }
+.card .best b { color: var(--ink); font-weight: 600; }
+.card .best .mono { margin-left: auto; }
+footer { border-top: 1px solid var(--line); margin-top: 40px; padding: 24px 0 40px; color: var(--muted); font-size: 13px; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center; }
+footer img { height: 44px; }
+.mockup-flag { background: var(--gold); color: #1E1B2E; font-size: 12px; text-align: center; padding: 4px 16px; }
+
+@media (max-width: 900px) {
+  .grid { grid-template-columns: 1fr; }
+  .grid .rank-panel { order: -1; }
+  .hero h1 { font-size: 30px; }
+  header .wrap { gap: 12px; }
+  .brand span.word { display: none; }
+}
+@media (max-width: 560px) {
+  .hide-sm { display: none; }
+  .hero h1 { font-size: 26px; }
+  .panel { padding: 14px; }
+}
+</style>
+</head>
+<body>
+<div class="mockup-flag">Design mock-up · numbers: snapshot of <span class="mono">results/leaderboard.json</span>, 2026-11-26 · not the built site</div>
+<header>
+  <div class="wrap">
+    <a class="brand" href="#" aria-label="OODMatBench home">
+      <picture>
+        <source srcset="../../assets/logo/mark-dark.svg" media="(prefers-color-scheme: dark)">
+        <img id="mark" src="../../assets/logo/mark.svg" alt="">
+      </picture>
+      <span class="word"><span class="o1">O</span><span class="od">OD</span>Mat<span class="b">B</span>ench</span>
+    </a>
+    <nav aria-label="Main">
+      <a class="active" href="#">Overview</a><a href="#">Explore</a><a href="#">Tasks</a><a href="#">Splits</a>
+      <a href="#">Models</a><a href="#">Compare</a><a href="#">Submit</a><a href="#">About</a>
+    </nav>
+    <button class="theme" id="theme" title="Toggle light/dark theme" aria-label="Toggle theme">◐</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <h1>How far can materials models reach <em>out of distribution</em>?</h1>
+    <p>Each model is trained on the Matbench tasks with MatFold splits that hold out whole chemical or
+       structural groups, and compared with its own error on a random split.</p>
+    <div class="facts" id="facts"></div>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <h2 id="profile-title">Degradation profile</h2>
+      <p class="sub" id="profile-sub"></p>
+      <div class="controls">
+        <div class="seg" role="group" aria-label="Metric">
+          <button data-metric="degradation" aria-pressed="true">Degradation</button>
+          <button data-metric="nmae" aria-pressed="false">nMAE</button>
+        </div>
+        <div class="seg" role="group" aria-label="Input">
+          <button data-input="all" aria-pressed="true">All</button>
+          <button data-input="composition" aria-pressed="false">Composition</button>
+          <button data-input="structure" aria-pressed="false">Structure</button>
+        </div>
+      </div>
+      <div class="chart" id="profile"><div class="tip" id="tip"></div></div>
+      <div class="legend" id="legend"></div>
+      <p class="takeaway">Structure-based models are more accurate overall, but their error grows 1.8–3.5×
+        on the element splits, against 1.2–1.4× for the composition-only models, which there beat
+        MEGNet and SchNet.</p>
+      <p class="note">† perovskites <span class="mono">pointgroup</span> has the same test set as
+        <span class="mono">sgnum</span> and is excluded from every aggregate.</p>
+    </div>
+
+    <div class="panel rank-panel">
+      <h2>Ranking</h2>
+      <p class="sub">Headline: OOD nMAE (test MAE / dataset MAD), mean over datasets × OOD splits</p>
+      <table>
+        <thead><tr><th>Rank</th><th>Model</th><th>OOD nMAE, 95 % CI</th><th class="hide-sm" style="text-align:right">nMAE</th><th style="text-align:right">Degr.</th></tr></thead>
+        <tbody id="rank"></tbody>
+      </table>
+      <p class="note">Rank intervals (e.g. 5–7) are 95 % bootstrap intervals; models within one interval
+        are not distinguishable. Degradation = OOD MAE / random MAE, geometric mean.</p>
+    </div>
+  </div>
+
+  <section>
+    <h2>Split types</h2>
+    <p class="sub">What MatFold holds out from training, and the mean degradation over models</p>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <section>
+    <h2>Tasks</h2>
+    <p class="sub">The Matbench regression tasks, by number of samples</p>
+    <div class="cards" id="cards"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <picture>
+      <source srcset="../../assets/logo/logo-dark.svg" media="(prefers-color-scheme: dark)">
+      <img id="logo" src="../../assets/logo/logo.svg" alt="OODMatBench">
+    </picture>
+    <span>Benchmark v1.0 · Zenodo DOI (pending) · <a href="#">Paper</a> · <a href="#">GitHub</a> · <a href="#">Cite</a></span>
+    <span>Built on Matbench and MatFold · MIT license</span>
+  </div>
+</footer>
+
+<script id="data" type="application/json">{"splits":[{"name":"random","ood":false},{"name":"composition","ood":true},{"name":"chemsys","ood":true},{"name":"sgnum","ood":true},{"name":"pointgroup","ood":true},{"name":"crystalsys","ood":true},{"name":"elements","ood":true},{"name":"ptgroups","ood":true}],"models":[{"name":"CrabNet","input":"composition","ood_nmae":0.4725,"degradation":1.1524,"rank":6,"rank_ci":[5,7],"ci":{"ood_nmae":[0.4458,0.5069]}},{"name":"AMMExpress","input":"composition","ood_nmae":0.4784,"degradation":1.1868,"rank":7,"rank_ci":[5,7],"ci":{"ood_nmae":[0.4485,0.5059]}},{"name":"MEGNet","input":"structure","ood_nmae":0.454,"degradation":1.5906,"rank":5,"rank_ci":[5,7],"ci":{"ood_nmae":[0.3662,0.5039]}},{"name":"SchNet","input":"structure","ood_nmae":0.3595,"degradation":1.5893,"rank":4,"rank_ci":[4,4],"ci":{"ood_nmae":[0.3248,0.3865]}},{"name":"CGCNN","input":"structure","ood_nmae":0.3298,"degradation":1.4551,"rank":3,"rank_ci":[3,3],"ci":{"ood_nmae":[0.3039,0.358]}},{"name":"coGN","input":"structure","ood_nmae":0.2951,"degradation":1.5542,"rank":2,"rank_ci":[2,2],"ci":{"ood_nmae":[0.2686,0.3225]}},{"name":"coNGN","input":"structure","ood_nmae":0.2733,"degradation":1.5621,"rank":1,"rank_ci":[1,1],"ci":{"ood_nmae":[0.2494,0.2998]}}],"by_split":[{"model":"CrabNet","split":"random","nmae":0.43,"degradation":null,"ci":{"nmae":[0.3723,0.5158]}},{"model":"CrabNet","split":"composition","nmae":0.4213,"degradation":1.0258,"ci":{"nmae":[0.3925,0.4556],"degradation":[0.9278,1.1377]}},{"model":"CrabNet","split":"chemsys","nmae":0.4196,"degradation":1.0098,"ci":{"nmae":[0.3799,0.4718],"degradation":[0.907,1.1188]}},{"model":"CrabNet","split":"sgnum","nmae":0.457,"degradation":1.1776,"ci":{"nmae":[0.3919,0.5601],"degradation":[0.978,1.3822]}},{"model":"CrabNet","split":"pointgroup","nmae":0.4613,"degradation":1.1657,"ci":{"nmae":[0.3608,0.6107],"degradation":[0.9719,1.4115]}},{"model":"CrabNet","split":"crystalsys","nmae":0.5661,"degradation":1.279,"ci":{"nmae":[0.4868,0.6672],"degradation":[1.0998,1.4369]}},{"model":"CrabNet","split":"elements","nmae":0.4676,"degradation":1.1576,"ci":{"nmae":[0.3961,0.5498],"degradation":[0.9724,1.3278]}},{"model":"CrabNet","split":"ptgroups","nmae":0.513,"degradation":1.2841,"ci":{"nmae":[0.4252,0.6156],"degradation":[1.0579,1.4991]}},{"model":"AMMExpress","split":"random","nmae":0.4536,"degradation":null,"ci":{"nmae":[0.404,0.5349]}},{"model":"AMMExpress","split":"composition","nmae":0.4037,"degradation":1.0273,"ci":{"nmae":[0.3786,0.4325],"degradation":[0.9379,1.1254]}},{"model":"AMMExpress","split":"chemsys","nmae":0.4226,"degradation":1.0647,"ci":{"nmae":[0.3834,0.4727],"degradation":[0.9616,1.1791]}},{"model":"AMMExpress","split":"sgnum","nmae":0.4563,"degradation":1.1833,"ci":{"nmae":[0.3984,0.5413],"degradation":[0.9799,1.3881]}},{"model":"AMMExpress","split":"pointgroup","nmae":0.4724,"degradation":1.1935,"ci":{"nmae":[0.3274,0.5729],"degradation":[0.9869,1.4065]}},{"model":"AMMExpress","split":"crystalsys","nmae":0.6012,"degradation":1.301,"ci":{"nmae":[0.533,0.6924],"degradation":[1.1589,1.4385]}},{"model":"AMMExpress","split":"elements","nmae":0.4635,"degradation":1.2228,"ci":{"nmae":[0.4028,0.5181],"degradation":[1.0464,1.3663]}},{"model":"AMMExpress","split":"ptgroups","nmae":0.528,"degradation":1.3507,"ci":{"nmae":[0.4344,0.6355],"degradation":[1.1212,1.5628]}},{"model":"MEGNet","split":"random","nmae":0.2779,"degradation":null,"ci":{"nmae":[0.2251,0.3524]}},{"model":"MEGNet","split":"composition","nmae":0.2706,"degradation":1.0545,"ci":{"nmae":[0.2293,0.326],"degradation":[0.9561,1.1558]}},{"model":"MEGNet","split":"chemsys","nmae":0.2682,"degradation":1.0664,"ci":{"nmae":[0.2282,0.3206],"degradation":[0.9662,1.1754]}},{"model":"MEGNet","split":"sgnum","nmae":0.289,"degradation":1.3762,"ci":{"nmae":[0.2343,0.3868],"degradation":[1.1223,1.6267]}},{"model":"MEGNet","split":"pointgroup","nmae":0.4181,"degradation":1.2536,"ci":{"nmae":[0.2756,0.526],"degradation":[1.0532,1.4408]}},{"model":"MEGNet","split":"crystalsys","nmae":0.3588,"degradation":1.3714,"ci":{"nmae":[0.2873,0.4526],"degradation":[1.2282,1.51]}},{"model":"MEGNet","split":"elements","nmae":0.9074,"degradation":2.7037,"ci":{"nmae":[0.4002,1.1894],"degradation":[2.0069,3.0535]}},{"model":"MEGNet","split":"ptgroups","nmae":0.6611,"degradation":3.4605,"ci":{"nmae":[0.5573,0.7795],"degradation":[2.9025,4.0204]}},{"model":"SchNet","split":"random","nmae":0.2603,"degradation":null,"ci":{"nmae":[0.2086,0.3404]}},{"model":"SchNet","split":"composition","nmae":0.2279,"degradation":1.0407,"ci":{"nmae":[0.2038,0.2548],"degradation":[0.9452,1.1377]}},{"model":"SchNet","split":"chemsys","nmae":0.2381,"degradation":1.0529,"ci":{"nmae":[0.2043,0.287],"degradation":[0.9454,1.1599]}},{"model":"SchNet","split":"sgnum","nmae":0.2797,"degradation":1.4764,"ci":{"nmae":[0.2339,0.3494],"degradation":[1.2461,1.7171]}},{"model":"SchNet","split":"pointgroup","nmae":0.367,"degradation":1.2267,"ci":{"nmae":[0.2502,0.4923],"degradation":[1.0113,1.4498]}},{"model":"SchNet","split":"crystalsys","nmae":0.3464,"degradation":1.4234,"ci":{"nmae":[0.2759,0.4404],"degradation":[1.2614,1.5765]}},{"model":"SchNet","split":"elements","nmae":0.5036,"degradation":2.5567,"ci":{"nmae":[0.3718,0.5781],"degradation":[2.022,2.8891]}},{"model":"SchNet","split":"ptgroups","nmae":0.555,"degradation":3.4176,"ci":{"nmae":[0.4505,0.6754],"degradation":[2.6391,4.0366]}},{"model":"CGCNN","split":"random","nmae":0.2539,"degradation":null,"ci":{"nmae":[0.2049,0.3265]}},{"model":"CGCNN","split":"composition","nmae":0.2285,"degradation":1.0442,"ci":{"nmae":[0.2061,0.2534],"degradation":[0.942,1.1542]}},{"model":"CGCNN","split":"chemsys","nmae":0.2497,"degradation":1.0516,"ci":{"nmae":[0.2111,0.3072],"degradation":[0.9337,1.1702]}},{"model":"CGCNN","split":"sgnum","nmae":0.282,"degradation":1.3816,"ci":{"nmae":[0.2428,0.3454],"degradation":[1.1689,1.6219]}},{"model":"CGCNN","split":"pointgroup","nmae":0.3559,"degradation":1.1767,"ci":{"nmae":[0.2565,0.4532],"degradation":[0.9986,1.4027]}},{"model":"CGCNN","split":"crystalsys","nmae":0.3525,"degradation":1.4609,"ci":{"nmae":[0.2814,0.4509],"degradation":[1.2779,1.6379]}},{"model":"CGCNN","split":"elements","nmae":0.347,"degradation":1.8103,"ci":{"nmae":[0.2942,0.3937],"degradation":[1.5246,2.0603]}},{"model":"CGCNN","split":"ptgroups","nmae":0.4968,"degradation":2.8385,"ci":{"nmae":[0.4032,0.6122],"degradation":[2.3388,3.3495]}},{"model":"coGN","split":"random","nmae":0.222,"degradation":null,"ci":{"nmae":[0.1773,0.3002]}},{"model":"coGN","split":"composition","nmae":0.1827,"degradation":0.9951,"ci":{"nmae":[0.1631,0.2055],"degradation":[0.8932,1.105]}},{"model":"coGN","split":"chemsys","nmae":0.1924,"degradation":0.9833,"ci":{"nmae":[0.162,0.2395],"degradation":[0.8721,1.0989]}},{"model":"coGN","split":"sgnum","nmae":0.2455,"degradation":1.5364,"ci":{"nmae":[0.2146,0.3064],"degradation":[1.3016,1.8096]}},{"model":"coGN","split":"pointgroup","nmae":0.3254,"degradation":1.2783,"ci":{"nmae":[0.2302,0.4341],"degradation":[1.0604,1.5622]}},{"model":"coGN","split":"crystalsys","nmae":0.3244,"degradation":1.654,"ci":{"nmae":[0.2544,0.4166],"degradation":[1.4476,1.8485]}},{"model":"coGN","split":"elements","nmae":0.3485,"degradation":2.1715,"ci":{"nmae":[0.2893,0.4051],"degradation":[1.77,2.4837]}},{"model":"coGN","split":"ptgroups","nmae":0.4508,"degradation":3.0859,"ci":{"nmae":[0.3542,0.5616],"degradation":[2.3933,3.6887]}},{"model":"coNGN","split":"random","nmae":0.2099,"degradation":null,"ci":{"nmae":[0.1603,0.2883]}},{"model":"coNGN","split":"composition","nmae":0.186,"degradation":1.0464,"ci":{"nmae":[0.1605,0.2152],"degradation":[0.9304,1.1695]}},{"model":"coNGN","split":"chemsys","nmae":0.1882,"degradation":1.0113,"ci":{"nmae":[0.1576,0.2367],"degradation":[0.8963,1.1331]}},{"model":"coNGN","split":"sgnum","nmae":0.2271,"degradation":1.5428,"ci":{"nmae":[0.1952,0.2846],"degradation":[1.2894,1.8302]}},{"model":"coNGN","split":"pointgroup","nmae":0.3143,"degradation":1.3185,"ci":{"nmae":[0.2163,0.4063],"degradation":[1.0952,1.6196]}},{"model":"coNGN","split":"crystalsys","nmae":0.2929,"degradation":1.6324,"ci":{"nmae":[0.2245,0.3863],"degradation":[1.4245,1.8596]}},{"model":"coNGN","split":"elements","nmae":0.3134,"degradation":2.1276,"ci":{"nmae":[0.2664,0.3848],"degradation":[1.7527,2.5039]}},{"model":"coNGN","split":"ptgroups","nmae":0.3969,"degradation":2.9626,"ci":{"nmae":[0.3113,0.4997],"degradation":[2.2492,3.5614]}}],"datasets":[{"name":"jdft2d","matbench_name":"matbench_jdft2d","target":"exfoliation_en","unit":"meV/atom","n":636,"mad":67.20200406491116,"best":"coNGN","best_nmae":0.6352},{"name":"phonons","matbench_name":"matbench_phonons","target":"last phdos peak","unit":"cm^-1","n":1265,"mad":323.78696979348734,"best":"MEGNet","best_nmae":0.1653},{"name":"log_gvrh","matbench_name":"matbench_log_gvrh","target":"log10 G_VRH","unit":"log10(GPa)","n":10983,"mad":0.29263887065953165,"best":"coNGN","best_nmae":0.3},{"name":"log_kvrh","matbench_name":"matbench_log_kvrh","target":"log10 K_VRH","unit":"log10(GPa)","n":10983,"mad":0.28917381574386236,"best":"coNGN","best_nmae":0.2137},{"name":"perovskites","matbench_name":"matbench_perovskites","target":"e_form","unit":"eV/cell","n":18928,"mad":0.5659924184827462,"best":"CGCNN","best_nmae":0.2117},{"name":"mp_gap","matbench_name":"matbench_mp_gap","target":"gap pbe","unit":"eV","n":106089,"mad":1.3272413395070426,"best":"coGN","best_nmae":0.2482},{"name":"mp_e_form","matbench_name":"matbench_mp_e_form","target":"e_form","unit":"eV/atom","n":132721,"mad":1.00576908605277,"best":"coGN","best_nmae":0.0642}]}</script>
+<script>
+(() => {
+const D = JSON.parse(document.getElementById("data").textContent);
+const MODEL_COLORS = { CrabNet: "#CC6677", AMMExpress: "#882255", MEGNet: "#999933", SchNet: "#117733",
+  CGCNN: "#44AA99", coGN: "#88CCEE", coNGN: "#332288", ALIGNN: "#AA4499" };
+const SPLIT_COLORS = { random: "#555555", composition: "#56B4E9", chemsys: "#0072B2", sgnum: "#009E73",
+  pointgroup: "#F0E442", crystalsys: "#CC79A7", elements: "#E69F00", ptgroups: "#D55E00" };
+const SPLITS = [
+  ["composition", "easy", "Compositions (reduced formulas)"],
+  ["chemsys", "easy", "Chemical systems"],
+  ["pointgroup", "structural", "Point groups"],
+  ["sgnum", "structural", "Space groups"],
+  ["crystalsys", "structural", "Crystal systems"],
+  ["elements", "element", "Elements: a test material contains a held-out element"],
+  ["ptgroups", "element", "Periodic-table groups of the elements"],
+];
+const GROUPS = [["easy", "easy"], ["structural", "structural"], ["element", "element"]];
+const fmt = (v, d = 3) => v.toFixed(d);
+const cell = (m, s) => D.by_split.find(r => r.model === m && r.split === s);
+let metric = "degradation", input = "all", hover = null;
+
+// theme toggle (per-viewer convenience; works without storage)
+const root = document.documentElement;
+const dark = () => root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+try { const t = localStorage.getItem("oodmb-theme"); if (t) root.dataset.theme = t; } catch (e) {}
+const syncLogos = () => {
+  document.querySelectorAll("picture source").forEach(s => s.media = dark() ? "all" : "not all");
+};
+syncLogos();
+document.getElementById("theme").onclick = () => {
+  root.dataset.theme = dark() ? "light" : "dark";
+  try { localStorage.setItem("oodmb-theme", root.dataset.theme); } catch (e) {}
+  syncLogos();
+};
+
+// facts
+const nOod = D.splits.filter(s => s.ood).length;
+document.getElementById("facts").innerHTML = [
+  [D.models.length, "models"], [D.datasets.length, "Matbench tasks"], [nOod, "OOD split types"],
+  ["70/10/20", "train/val/test, one holdout per split"], ["95 %", "test-sampling CIs"],
+].map(([b, t]) => `<span class="fact"><b>${b}</b> ${t}</span>`).join("");
+
+// ranking
+const models = [...D.models].sort((a, b) => a.ood_nmae - b.ood_nmae);
+const lo = Math.min(...models.map(m => m.ci.ood_nmae[0])) * 0.9, hi = Math.max(...models.map(m => m.ci.ood_nmae[1])) * 1.04;
+const pct = v => ((v - lo) / (hi - lo) * 100).toFixed(1) + "%";
+document.getElementById("rank").innerHTML = models.map(m => {
+  const r = m.rank_ci[0] === m.rank_ci[1] ? `${m.rank}` : `${m.rank_ci[0]}–${m.rank_ci[1]}`;
+  const [a, b] = m.ci.ood_nmae;
+  return `<tr class="row" data-model="${m.name}">
+    <td class="rank mono">${r}</td>
+    <td class="model"><span class="dot" style="background:${MODEL_COLORS[m.name]}"></span>${m.name}<span class="badge ${m.input}" title="${m.input} input">${m.input[0].toUpperCase()}</span></td>
+    <td class="ci" title="${fmt(m.ood_nmae)} [${fmt(a)}, ${fmt(b)}]"><div class="cibar"><div class="band" style="left:${pct(a)};width:calc(${pct(b)} - ${pct(a)})"></div><div class="pt" style="left:${pct(m.ood_nmae)}"></div></div></td>
+    <td class="num hide-sm">${fmt(m.ood_nmae)}</td>
+    <td class="num">×${fmt(m.degradation, 2)}</td></tr>`;
+}).join("");
+document.querySelectorAll("tr.row").forEach(tr => {
+  tr.onmouseenter = () => { hover = tr.dataset.model; highlight(); };
+  tr.onmouseleave = () => { hover = null; highlight(); };
+});
+
+// split chips
+const geo = xs => Math.exp(xs.reduce((s, x) => s + Math.log(x), 0) / xs.length);
+document.getElementById("chips").innerHTML = [["random", "reference", "Random 70/10/20 split: the in-distribution reference"], ...SPLITS].map(([s, g, desc]) => {
+  const v = s === "random" ? "×1" : "×" + fmt(geo(D.models.map(m => cell(m.name, s).degradation)), 2);
+  return `<a class="chip" href="#"><div class="grp">${g}</div><div class="top"><span class="mono">${s}</span><span class="val">${v}</span></div>
+    <div class="bar" style="background:${SPLIT_COLORS[s]}"></div><p>${desc}</p></a>`;
+}).join("");
+
+// task cards
+const fmtN = n => n.toLocaleString("en-US");
+document.getElementById("cards").innerHTML = [...D.datasets].sort((a, b) => a.n - b.n).map(d =>
+  `<a class="card" href="#"><div class="name">${d.matbench_name}</div>
+   <div class="target">${d.target} [${d.unit.replace("^-1", "⁻¹")}]</div>
+   <dl><dt>Samples</dt><dd>${fmtN(d.n)}</dd><dt>MAD</dt><dd>${d.mad.toPrecision(4)}</dd></dl>
+   <div class="best"><span class="dot" style="background:${MODEL_COLORS[d.best]}"></span>Best OOD: <b>${d.best}</b><span class="mono">nMAE ${fmt(d.best_nmae)}</span></div></a>`
+).join("");
+
+// legend
+const legend = document.getElementById("legend");
+legend.innerHTML = models.map(m => `<span data-model="${m.name}"><span class="dot" style="background:${MODEL_COLORS[m.name]}"></span>${m.name}</span>`).join("");
+legend.querySelectorAll("span[data-model]").forEach(el => {
+  el.onmouseenter = () => { hover = el.dataset.model; highlight(); };
+  el.onmouseleave = () => { hover = null; highlight(); };
+});
+
+// profile chart (plain SVG; the site uses Observable Plot with the same encodings)
+const box = document.getElementById("profile"), tip = document.getElementById("tip");
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; };
+const RATIO_TICKS = [0.75, 1, 1.5, 2, 3, 4, 5];
+
+function draw() {
+  box.querySelector("svg")?.remove();
+  const W = Math.max(320, box.clientWidth), H = W < 560 ? 300 : 360;
+  const narrow = W < 480;
+  const m = { l: 44, r: W < 560 ? 84 : 104, t: 10, b: narrow ? 86 : 56 };
+  const xs = metric === "nmae" ? ["random", ...SPLITS.map(s => s[0])] : SPLITS.map(s => s[0]);
+  const vals = D.by_split.filter(r => xs.includes(r.split)).map(r => r[metric]);
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const x = i => m.l + (xs.length === 1 ? iw / 2 : i * iw / (xs.length - 1));
+  let y, ticks, tickFmt;
+  if (metric === "degradation") {
+    const a = Math.log(0.9), b = Math.log(Math.max(...vals) * 1.08);
+    y = v => m.t + ih - (Math.log(v) - a) / (b - a) * ih;
+    ticks = RATIO_TICKS.filter(t => t >= 0.9 && t <= Math.max(...vals) * 1.08); tickFmt = t => "×" + t;
+  } else {
+    const b = Math.ceil(Math.max(...vals) * 10) / 10;
+    y = v => m.t + ih - v / b * ih;
+    ticks = Array.from({ length: Math.round(b / 0.2) + 1 }, (_, i) => +(i * 0.2).toFixed(1)); tickFmt = t => t.toFixed(1);
+  }
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `${metric} per split and model` });
+  box.prepend(svg);
+  const g = el("g", { class: "grid" }, svg);
+  ticks.forEach(t => { el("line", { x1: m.l, x2: m.l + iw, y1: y(t), y2: y(t) }, g); el("text", { x: m.l - 8, y: y(t) + 4, "text-anchor": "end" }, g).textContent = tickFmt(t); });
+  if (metric === "degradation") el("line", { class: "ref", x1: m.l, x2: m.l + iw, y1: y(1), y2: y(1) }, svg);
+  xs.forEach((s, i) => {
+    const ty = m.t + ih + 16;
+    const t = el("text", narrow
+      ? { x: x(i), y: ty, "text-anchor": "end", transform: `rotate(-40 ${x(i)} ${ty})` }
+      : { x: x(i), y: ty + 2, "text-anchor": "middle" }, svg);
+    t.textContent = W < 560 ? ({ composition: "comp.", chemsys: "chemsys", pointgroup: "pointgr.", sgnum: "sgnum", crystalsys: "crystal.", elements: "elem.", ptgroups: "ptgr.", random: "random" })[s] : s;
+  });
+  // group brackets
+  const gg = el("g", { class: "group" }, svg);
+  GROUPS.forEach(([key, name]) => {
+    const idx = SPLITS.map((s, i) => s[1] === key ? xs.indexOf(s[0]) : -1).filter(i => i >= 0);
+    const x0 = x(Math.min(...idx)) - 14, x1 = x(Math.max(...idx)) + 14, yb = m.t + ih + (narrow ? 58 : 30);
+    el("path", { d: `M${x0},${yb} v4 H${x1} v-4` }, gg);
+    el("text", { x: (x0 + x1) / 2, y: yb + 18, "text-anchor": "middle" }, gg).textContent = name;
+  });
+  const cross = el("line", { class: "cross", y1: m.t, y2: m.t + ih }, svg);
+
+  // series (each with a faint ring so pale/dark hues keep an edge on either surface)
+  const labels = [];
+  models.forEach(mo => {
+    const s = el("g", { class: "series", "data-model": mo.name }, svg);
+    const pts = xs.map((sp, i) => [x(i), y(cell(mo.name, sp)[metric])]);
+    const d = "M" + pts.map(p => p.join(",")).join("L");
+    el("path", { d, class: "edge" }, s);
+    el("path", { d, stroke: MODEL_COLORS[mo.name] }, s);
+    pts.forEach(p => el("circle", { cx: p[0], cy: p[1], r: 4, fill: MODEL_COLORS[mo.name] }, s));
+    labels.push({ name: mo.name, y: pts.at(-1)[1], x: pts.at(-1)[0] });
+  });
+  // direct labels, de-overlapped (min 14 px apart)
+  labels.sort((a, b) => a.y - b.y);
+  for (let k = 0; k < 50; k++) for (let i = 1; i < labels.length; i++) {
+    const gap = labels[i].y - labels[i - 1].y;
+    if (gap < 14) { const d = (14 - gap) / 2; labels[i].y += d; labels[i - 1].y -= d; }
+  }
+  labels.forEach(l => {
+    const s = svg.querySelector(`.series[data-model="${l.name}"]`);
+    el("text", { class: "lbl", x: l.x + 10, y: l.y + 4 }, s).textContent = l.name;
+  });
+
+  // hover: nearest split -> crosshair + tooltip with every model's value and CI
+  const hit = el("rect", { x: m.l - 20, y: m.t, width: iw + 40, height: ih, fill: "transparent" }, svg);
+  hit.onmousemove = ev => {
+    const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * W / r.width;
+    const i = Math.max(0, Math.min(xs.length - 1, Math.round((px - m.l) / (iw / (xs.length - 1 || 1)))));
+    cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.style.opacity = 1;
+    const sp = xs[i];
+    const rows = models.map(mo => cell(mo.name, sp)).filter(c => c[metric] != null).sort((a, b) => b[metric] - a[metric]);
+    tip.innerHTML = `<div class="h">${sp} · ${metric === "nmae" ? "nMAE" : "degradation"}</div>` + rows.map(c => {
+      const ci = c.ci[metric];
+      return `<div class="r"><span class="dot" style="background:${MODEL_COLORS[c.model]}"></span><span>${c.model}</span><span>${fmt(c[metric], metric === "nmae" ? 3 : 2)} [${fmt(ci[0], metric === "nmae" ? 3 : 2)}, ${fmt(ci[1], metric === "nmae" ? 3 : 2)}]</span></div>`;
+    }).join("");
+    tip.style.opacity = 1;
+    const left = x(i) * r.width / W;
+    tip.style.left = (left > r.width / 2 ? left - tip.offsetWidth - 14 : left + 14) + "px";
+    tip.style.top = "8px";
+  };
+  hit.onmouseleave = () => { tip.style.opacity = 0; cross.style.opacity = 0; };
+
+  document.getElementById("profile-title").textContent = metric === "nmae" ? "Error per split" : "Degradation profile";
+  document.getElementById("profile-sub").textContent = metric === "nmae"
+    ? "nMAE per split (test MAE / dataset MAD), mean over datasets"
+    : "OOD MAE / random MAE per split, geometric mean over datasets (log scale; ×1 = no OOD penalty)";
+  highlight();
+}
+
+function highlight() {
+  const svg = box.querySelector("svg");
+  const on = mo => hover ? mo.name === hover : input === "all" || mo.input === input;
+  const dimming = hover || input !== "all";
+  svg.classList.toggle("dim", !!dimming);
+  models.forEach(mo => svg.querySelector(`.series[data-model="${mo.name}"]`).classList.toggle("on", on(mo)));
+  // bring highlighted series to the front
+  models.filter(on).forEach(mo => { const s = svg.querySelector(`.series[data-model="${mo.name}"]`); s.parentNode.insertBefore(s, svg.querySelector("rect:last-of-type")); });
+  document.querySelectorAll("tr.row").forEach(tr => tr.classList.toggle("on", tr.dataset.model === hover));
+}
+
+document.querySelectorAll("[data-metric]").forEach(b => b.onclick = () => {
+  metric = b.dataset.metric;
+  document.querySelectorAll("[data-metric]").forEach(o => o.setAttribute("aria-pressed", o === b));
+  draw();
+});
+document.querySelectorAll("[data-input]").forEach(b => b.onclick = () => {
+  input = b.dataset.input;
+  document.querySelectorAll("[data-input]").forEach(o => o.setAttribute("aria-pressed", o === b));
+  highlight();
+});
+let lastW = 0;
+new ResizeObserver(() => { if (box.clientWidth !== lastW) { lastW = box.clientWidth; draw(); } }).observe(box);
+draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,174 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "metadata.schema.json",
+  "title": "ModelMetadata",
+  "description": "models/<name>/metadata.yml, schema v1. A hand-written copy of oodmatbench.metadata.validate (the reference); checks it cannot express here: name equals the directory, a catalog model's matbench.reference, and the submission-only rules (training_code a Zenodo DOI or inside models/<name>/, verified null).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "input",
+    "submitted_by",
+    "description",
+    "hardware",
+    "train_time",
+    "license",
+    "tuning",
+    "model_code",
+    "training_code",
+    "paper",
+    "date",
+    "training_data",
+    "config",
+    "matbench",
+    "n_params",
+    "predictions",
+    "verified"
+  ],
+  "properties": {
+    "name": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$" },
+    "input": { "enum": ["composition", "structure"] },
+    "submitted_by": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name"],
+        "properties": {
+          "name": { "$ref": "#/definitions/text" },
+          "orcid": { "type": "string", "pattern": "^\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$" }
+        }
+      },
+      "description": "Who added the model to OODMatBench (not the model's authors)."
+    },
+    "description": { "$ref": "#/definitions/text" },
+    "hardware": { "$ref": "#/definitions/text" },
+    "train_time": { "$ref": "#/definitions/text" },
+    "license": { "$ref": "#/definitions/text" },
+    "tuning": { "$ref": "#/definitions/text" },
+    "model_code": {
+      "description": "URL of the model's official implementation.",
+      "oneOf": [{ "type": "string", "pattern": "^https?://\\S+$" }, { "type": "null" }]
+    },
+    "training_code": {
+      "description": "The code that made these predictions; null only for a catalog model whose code is not public.",
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["location"],
+          "properties": {
+            "location": {
+              "description": "A Zenodo DOI or a path in this repository.",
+              "type": "string",
+              "pattern": "^(?:10\\.5281/zenodo\\.\\d+|(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9._+/-]+)$"
+            },
+            "notes": { "$ref": "#/definitions/text" }
+          }
+        }
+      ]
+    },
+    "paper": {
+      "oneOf": [{ "type": "string", "pattern": "^10\\.\\d{4,9}/\\S+$" }, { "type": "null" }]
+    },
+    "date": { "$ref": "#/definitions/date" },
+    "training_data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["external_data", "declaration"],
+      "properties": {
+        "external_data": { "type": "boolean" },
+        "declaration": { "$ref": "#/definitions/text" }
+      }
+    },
+    "config": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/definitions/text" },
+      "required": ["representation", "architecture", "training", "selection"],
+      "properties": {
+        "representation": { "$ref": "#/definitions/text" },
+        "architecture": { "$ref": "#/definitions/text" },
+        "training": {
+          "type": "object",
+          "required": ["loss", "optimizer"],
+          "additionalProperties": { "$ref": "#/definitions/trainingValue" },
+          "properties": {
+            "loss": { "$ref": "#/definitions/trainingValue" },
+            "optimizer": { "$ref": "#/definitions/trainingValue" },
+            "target_scaling": { "$ref": "#/definitions/trainingValue" },
+            "learning_rate": { "$ref": "#/definitions/trainingValue" },
+            "epochs": { "$ref": "#/definitions/trainingValue" },
+            "batch_size": { "$ref": "#/definitions/trainingValue" }
+          }
+        },
+        "selection": { "$ref": "#/definitions/text" }
+      }
+    },
+    "matbench": {
+      "type": "object",
+      "required": ["reference", "deviations"],
+      "properties": {
+        "reference": {
+          "oneOf": [{ "type": "string", "pattern": "^matbench_v0\\.1_\\S+$" }, { "type": "null" }]
+        },
+        "deviations": { "$ref": "#/definitions/text" }
+      }
+    },
+    "n_params": { "type": ["integer", "null"] },
+    "predictions": {
+      "type": "object",
+      "required": ["source", "id_mapping", "y_std", "train_set", "missing"],
+      "properties": {
+        "source": { "$ref": "#/definitions/text" },
+        "id_mapping": { "$ref": "#/definitions/text" },
+        "y_std": { "$ref": "#/definitions/text" },
+        "train_set": { "enum": ["zenodo", "not archived"] },
+        "missing": { "$ref": "#/definitions/text" }
+      }
+    },
+    "verified": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["by", "date", "cells", "max_abs_delta", "note"],
+          "properties": {
+            "by": { "$ref": "#/definitions/text" },
+            "date": { "$ref": "#/definitions/date" },
+            "cells": {
+              "oneOf": [
+                { "const": "all" },
+                {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^(jdft2d|phonons|log_gvrh|log_kvrh|perovskites|mp_gap|mp_e_form)/(random|composition|chemsys|sgnum|pointgroup|crystalsys|elements|ptgroups)$"
+                  }
+                }
+              ]
+            },
+            "max_abs_delta": { "type": "number", "minimum": 0 },
+            "note": { "$ref": "#/definitions/text" }
+          }
+        }
+      ]
+    }
+  },
+  "definitions": {
+    "text": { "title": "Text", "type": "string", "pattern": "\\S" },
+    "date": {
+      "title": "IsoDate",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "format": "date"
+    },
+    "trainingValue": {
+      "title": "TrainingValue",
+      "oneOf": [{ "$ref": "#/definitions/text" }, { "type": "integer", "minimum": 1 }]
+    }
+  }
+}

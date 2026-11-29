@@ -1,0 +1,8 @@
+Pt
+Tc
+Zn
+Nb
+S
+Br
+V
+W

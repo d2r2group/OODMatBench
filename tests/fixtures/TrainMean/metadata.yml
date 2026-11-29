@@ -1,0 +1,37 @@
+name: TrainMean
+input: composition
+submitted_by:
+  - name: Peter Schindler
+description: >-
+  Train-mean baseline, a test fixture of the submission pipeline: predicts each split's mean
+  training target for every val and test material.
+model_code: null
+training_code:
+  location: models/TrainMean/train_mean.py
+paper: null
+license: MIT
+date: 2026-11-27
+training_data:
+  external_data: false
+  declaration: none
+tuning: "none: no hyperparameters"
+config:
+  representation: none (the input is ignored)
+  architecture: constant, the mean training target of the split
+  training:
+    loss: "none: the mean minimizes the squared error"
+    optimizer: "none: the mean of the split's training targets"
+  selection: none (validation unused)
+matbench:
+  reference: null
+  deviations: none
+n_params: 1
+hardware: any CPU
+train_time: under a second per task and split
+predictions:
+  source: tests/test_dummy_submission.py train_mean_predictions, from data/splits and data/targets
+  id_mapping: canonical val/test IDs of data/splits
+  y_std: none
+  train_set: not archived
+  missing: none
+verified: null

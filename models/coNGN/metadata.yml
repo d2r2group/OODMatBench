@@ -1,0 +1,46 @@
+name: coNGN
+input: structure
+submitted_by:
+  - name: Peter Schindler
+description: >-
+  Connectivity-optimized nested graph network (Ruff et al. 2024): coGN with a nested line graph
+  over Voronoi edges; KGCNN 3.0.0, Matbench configuration of the paper.
+model_code: https://github.com/aimat-lab/gcnn_keras/tree/v3.0.0/kgcnn/literature/coGN
+training_code: null  # not in this repository or on Zenodo
+paper: 10.1039/D4DD00018H
+license: MIT
+date: 2026-11-21
+training_data:
+  external_data: false
+  declaration: none
+tuning: "none: Matbench configuration of the paper"
+config:
+  representation: "nested crystal graph of the asymmetric unit: Voronoi neighbours (ridge area as edge feature) and their line graph"
+  architecture: coGN + nested line graph, Matbench configuration
+  training:
+    loss: MAE
+    target_scaling: standardized
+    optimizer: Adam
+    learning_rate: 5e-4, linear decay to 1e-5
+    epochs: 600
+    batch_size: 64
+  selection: final epoch (validation unused)
+  notes: KGCNN 3.0.0, VoronoiAsymmetricUnitCell(1e-6), StandardScaler on train targets
+matbench:
+  reference: matbench_v0.1_coNGN
+  deviations: none
+n_params: 2799201  # KGCNN 3.0.0 rebuild of the config, count_params()
+hardware: 1x NVIDIA L40S
+train_time: runs.csv train_time_s (metrics.json meta.train_time_s)
+predictions:
+  source: archived predictions of the original training runs, <dataset>__<split>__coNGN/predictions_{train,val,test}.csv
+  id_mapping: mat_index as archived
+  y_std: none
+  train_set: zenodo
+  missing: none
+verified:
+  by: Peter Schindler
+  date: 2026-11-27
+  cells: all
+  max_abs_delta: 0.0
+  note: archived predictions match the canonical splits and targets and reproduce the archived metrics

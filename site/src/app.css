@@ -1,0 +1,237 @@
+/* Design tokens and base styles (site/DESIGN.md §6). Chart colours come from the data export
+   (meta.json), never from here. */
+:root {
+	--bg: #fbfafd;
+	--surface: #ffffff;
+	--surface-2: #f4f2f8;
+	--line: #e4e1ec;
+	--ink: #1e1b2e;
+	--ink-2: #4a4560;
+	--muted: #6e6987;
+	--accent: #751ed7;
+	--accent-soft: #f1e9fc;
+	--gold: #edb900;
+	--ring: rgb(30 27 46 / 0.4);
+	--input-composition: #bb5566;
+	--input-structure: #004488;
+	--font-display: 'Lato', system-ui, sans-serif;
+	--font-text: 'IBM Plex Sans', system-ui, sans-serif;
+	--font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+	color-scheme: light;
+}
+
+/* Dark: the system preference unless the toggle chose light, or the toggle chose dark. */
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme='light']) {
+		--bg: #100e18;
+		--surface: #16141f;
+		--surface-2: #1d1a28;
+		--line: #2c2839;
+		--ink: #eeebf5;
+		--ink-2: #c4bfd3;
+		--muted: #9690ab;
+		--accent: #a77beb;
+		--accent-soft: #2a1d45;
+		--gold: #f2c94c;
+		--ring: rgb(238 235 245 / 0.6);
+		--input-composition: #e08a99;
+		--input-structure: #6fa3dd;
+		color-scheme: dark;
+	}
+}
+:root[data-theme='dark'] {
+	--bg: #100e18;
+	--surface: #16141f;
+	--surface-2: #1d1a28;
+	--line: #2c2839;
+	--ink: #eeebf5;
+	--ink-2: #c4bfd3;
+	--muted: #9690ab;
+	--accent: #a77beb;
+	--accent-soft: #2a1d45;
+	--gold: #f2c94c;
+	--ring: rgb(238 235 245 / 0.6);
+	--input-composition: #e08a99;
+	--input-structure: #6fa3dd;
+	color-scheme: dark;
+}
+
+* {
+	box-sizing: border-box;
+}
+html,
+body {
+	margin: 0;
+}
+body {
+	background: var(--bg);
+	color: var(--ink);
+	font: 400 16px/1.5 var(--font-text);
+}
+h1,
+h2,
+h3 {
+	line-height: 1.2;
+}
+h1 {
+	font: 900 40px/1.15 var(--font-display);
+	letter-spacing: -0.5px;
+}
+a {
+	color: var(--accent);
+	text-decoration: none;
+}
+a:hover {
+	text-decoration: underline;
+}
+:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+.mono {
+	font-family: var(--font-mono);
+	font-variant-numeric: tabular-nums;
+}
+.wrap {
+	max-width: 1240px;
+	margin: 0 auto;
+	padding: 0 16px;
+}
+/* Subscripts (τ_b) keep the line height. */
+sub {
+	font-size: 0.75em;
+	line-height: 0;
+}
+.sub {
+	color: var(--ink-2);
+	margin: 0;
+	max-width: 760px;
+}
+
+/* Theme-specific images (logo variants): follow the toggle, not only the system preference. */
+.dark-only {
+	display: none;
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme='light']) .light-only {
+		display: none;
+	}
+	:root:not([data-theme='light']) .dark-only {
+		display: revert;
+	}
+}
+:root[data-theme='dark'] .light-only {
+	display: none;
+}
+:root[data-theme='dark'] .dark-only {
+	display: revert;
+}
+
+/* Panels, controls and charts (DESIGN.md §5, §7, §8). Series colours come from meta.json. */
+.panel {
+	min-width: 0;
+	padding: 18px 20px;
+	border: 1px solid var(--line);
+	border-radius: 12px;
+	background: var(--surface);
+}
+.dot {
+	display: inline-block;
+	flex: none;
+	width: 9px;
+	height: 9px;
+	border-radius: 50%;
+	box-shadow: 0 0 0 1px var(--ring);
+}
+.note {
+	margin: 8px 0 0;
+	color: var(--muted);
+	font-size: 13px;
+}
+.chart {
+	position: relative;
+}
+.chart svg {
+	display: block;
+	width: 100%;
+	height: auto;
+	overflow: visible;
+}
+.chart text {
+	fill: var(--muted);
+	font: 12px var(--font-text);
+}
+.chart text.label {
+	fill: var(--ink);
+	font-weight: 500;
+}
+.chart .grid line {
+	stroke: var(--line);
+}
+.chart .ref {
+	stroke: var(--muted);
+	stroke-dasharray: 4 3;
+}
+.chart .ring {
+	stroke: var(--ring);
+}
+.chart [tabindex]:focus-visible {
+	outline: 2px solid var(--accent);
+}
+.legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 14px;
+	margin: 8px 0 0;
+	padding: 0;
+	color: var(--ink-2);
+	font-size: 13px;
+	list-style: none;
+}
+.legend li {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+table.data {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 13px;
+}
+table.data th {
+	padding: 4px 6px;
+	border-bottom: 1px solid var(--line);
+	color: var(--muted);
+	font-size: 12px;
+	font-weight: 500;
+	text-align: left;
+	white-space: nowrap;
+}
+table.data td {
+	padding: 5px 6px;
+	border-bottom: 1px solid var(--line);
+	white-space: nowrap;
+}
+table.data .num {
+	font-family: var(--font-mono);
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+}
+table.data .dup {
+	color: var(--muted);
+}
+.select {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--muted);
+	font-size: 13px;
+}
+.select select {
+	padding: 6px 8px;
+	border: 1px solid var(--line);
+	border-radius: 8px;
+	background: var(--surface);
+	color: var(--ink);
+	font: 500 13px var(--font-text);
+}

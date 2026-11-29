@@ -1,0 +1,45 @@
+name: CrabNet
+input: composition
+submitted_by:
+  - name: Peter Schindler
+description: >-
+  Compositionally restricted attention-based network (Wang et al. 2021): transformer over
+  element embeddings (mat2vec) with fractional-amount encodings.
+model_code: https://github.com/anthony-wang/CrabNet
+training_code: null  # the training scripts are archived privately, not public
+paper: 10.1038/s41524-021-00545-1
+license: MIT
+date: 2026-11-21
+training_data:
+  external_data: false
+  declaration: mat2vec element embeddings, pretrained on text without target labels
+tuning: "none: CrabNet defaults, 40 epochs"
+config:
+  representation: "composition as a set of elements: mat2vec element embeddings + fractional-amount encodings"
+  architecture: CrabNet transformer, library defaults
+  training:
+    loss: RobustL1 (library default)
+    optimizer: Lamb + Lookahead, stochastic weight averaging (library default)
+    learning_rate: cyclic, 1e-4 to 6e-3 (library default)
+    epochs: 40
+    batch_size: ≈ n_train / 16, clipped to 128–4096
+  selection: weight averaging, early stopping on validation
+  notes: batch = 2**round(log2(n_train) - 4) clipped to 128..4096; single-element compositions dropped by CrabNet (drop_unary), so their canonical IDs have no prediction and are scored with the split's mean training target
+matbench:
+  reference: matbench_v0.1_CrabNet
+  deviations: 40 epochs (ref. 220); single-element compositions not predicted (ref. keeps them)
+n_params: 11987206  # trainable; state dict 14,571,006 incl. positional-encoding buffers and the frozen element embedding
+hardware: 1x NVIDIA L40S, 16 CPUs (sbatch)
+train_time: not recorded
+predictions:
+  source: archived outputs of the original training runs, crabnet/outputs/<dataset>/<split>_{train,val,test}_output.csv
+  id_mapping: rows matched to the canonical split CSV by order (unary compositions dropped), verified on composition and target
+  y_std: CrabNet's predicted uncertainty column
+  train_set: zenodo
+  missing: Single-element compositions, which CrabNet drops by default (drop_unary=True).
+verified:
+  by: Peter Schindler
+  date: 2026-11-27
+  cells: all
+  max_abs_delta: 0.0
+  note: archived predictions match the canonical splits and targets and reproduce the archived metrics

@@ -1,0 +1,299 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "leaderboard.schema.json",
+  "title": "Leaderboard",
+  "description": "results/leaderboard.json (layout: the oodmatbench.leaderboard docstring). `make results` checks the file against this schema; the site's TypeScript types are generated from it (site: npm run types).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "benchmark_version",
+    "headline",
+    "datasets",
+    "splits",
+    "duplicates",
+    "models",
+    "by_split",
+    "by_dataset",
+    "differences",
+    "results"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "benchmark_version": { "type": "string", "pattern": "^v\\d+\\.\\d+$" },
+    "headline": { "const": "ood_nmae" },
+    "datasets": { "type": "array", "items": { "$ref": "#/definitions/Dataset" } },
+    "splits": { "type": "array", "items": { "$ref": "#/definitions/Split" } },
+    "duplicates": { "type": "array", "items": { "$ref": "#/definitions/Duplicate" } },
+    "models": { "type": "array", "items": { "$ref": "#/definitions/ModelSummary" } },
+    "by_split": { "type": "array", "items": { "$ref": "#/definitions/BySplit" } },
+    "by_dataset": { "type": "array", "items": { "$ref": "#/definitions/ByDataset" } },
+    "differences": { "type": "array", "items": { "$ref": "#/definitions/Difference" } },
+    "results": { "type": "array", "items": { "$ref": "#/definitions/Run" } }
+  },
+  "definitions": {
+    "Ci": {
+      "title": "Ci",
+      "description": "95 % test-sampling CI [lo, hi]; null where undefined.",
+      "type": "array",
+      "items": [{ "type": ["number", "null"] }, { "type": ["number", "null"] }],
+      "minItems": 2,
+      "maxItems": 2,
+      "additionalItems": false
+    },
+    "RankCi": {
+      "title": "RankCi",
+      "description": "95 % percentile interval of the resampled rank [lo, hi].",
+      "type": "array",
+      "items": [{ "type": "integer" }, { "type": "integer" }],
+      "minItems": 2,
+      "maxItems": 2,
+      "additionalItems": false
+    },
+    "Input": { "title": "Input", "enum": ["composition", "structure"] },
+    "Dataset": {
+      "title": "Dataset",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "matbench_name", "target", "unit", "mad", "n"],
+      "properties": {
+        "name": { "type": "string" },
+        "matbench_name": { "type": "string" },
+        "target": { "type": "string" },
+        "unit": { "type": "string" },
+        "mad": { "type": "number" },
+        "n": { "type": "integer" }
+      }
+    },
+    "Split": {
+      "title": "Split",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "ood"],
+      "properties": { "name": { "type": "string" }, "ood": { "type": "boolean" } }
+    },
+    "Duplicate": {
+      "title": "Duplicate",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dataset", "split", "duplicate_of"],
+      "properties": {
+        "dataset": { "type": "string" },
+        "split": { "type": "string" },
+        "duplicate_of": { "type": "string" }
+      }
+    },
+    "ModelSummary": {
+      "title": "ModelSummary",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "input",
+        "n_params",
+        "external_data",
+        "verified",
+        "ood_nmae",
+        "random_nmae",
+        "degradation",
+        "ood_r2",
+        "ood_nmae_median",
+        "n_ood",
+        "rank",
+        "rank_median",
+        "ci",
+        "rank_ci",
+        "p_rank"
+      ],
+      "properties": {
+        "name": { "type": "string" },
+        "input": { "$ref": "#/definitions/Input" },
+        "n_params": { "type": ["integer", "null"] },
+        "external_data": { "type": "boolean" },
+        "verified": { "type": "boolean" },
+        "ood_nmae": { "type": "number" },
+        "random_nmae": { "type": "number" },
+        "degradation": { "type": "number" },
+        "ood_r2": { "type": "number" },
+        "ood_nmae_median": {
+          "type": "number",
+          "description": "Robustness view of the headline: median nMAE over the aggregate cells."
+        },
+        "n_ood": { "type": "integer" },
+        "rank": { "type": "integer", "minimum": 1 },
+        "rank_median": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Point rank by ood_nmae_median, within the same pool as rank."
+        },
+        "ci": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ood_nmae", "random_nmae", "degradation", "ood_r2", "ood_nmae_median"],
+          "properties": {
+            "ood_nmae": { "$ref": "#/definitions/Ci" },
+            "random_nmae": { "$ref": "#/definitions/Ci" },
+            "degradation": { "$ref": "#/definitions/Ci" },
+            "ood_r2": { "$ref": "#/definitions/Ci" },
+            "ood_nmae_median": { "$ref": "#/definitions/Ci" }
+          }
+        },
+        "rank_ci": { "$ref": "#/definitions/RankCi" },
+        "p_rank": { "type": "number" }
+      }
+    },
+    "BySplit": {
+      "title": "BySplit",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model",
+        "split",
+        "nmae",
+        "r2",
+        "degradation",
+        "n_datasets",
+        "rank",
+        "ci",
+        "rank_ci",
+        "p_rank"
+      ],
+      "properties": {
+        "model": { "type": "string" },
+        "split": { "type": "string" },
+        "nmae": { "type": "number" },
+        "r2": { "type": "number" },
+        "degradation": { "type": ["number", "null"] },
+        "n_datasets": { "type": "integer" },
+        "rank": { "type": "integer", "minimum": 1 },
+        "ci": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "nmae": { "$ref": "#/definitions/Ci" },
+            "r2": { "$ref": "#/definitions/Ci" },
+            "degradation": { "$ref": "#/definitions/Ci" }
+          }
+        },
+        "rank_ci": { "$ref": "#/definitions/RankCi" },
+        "p_rank": { "type": "number" }
+      }
+    },
+    "ByDataset": {
+      "title": "ByDataset",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model",
+        "dataset",
+        "ood_nmae",
+        "random_nmae",
+        "degradation",
+        "ood_r2",
+        "n_splits",
+        "ci"
+      ],
+      "properties": {
+        "model": { "type": "string" },
+        "dataset": { "type": "string" },
+        "ood_nmae": { "type": ["number", "null"] },
+        "random_nmae": { "type": ["number", "null"] },
+        "degradation": { "type": ["number", "null"] },
+        "ood_r2": { "type": ["number", "null"] },
+        "n_splits": { "type": "integer" },
+        "ci": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ood_nmae": { "$ref": "#/definitions/Ci" },
+            "random_nmae": { "$ref": "#/definitions/Ci" },
+            "degradation": { "$ref": "#/definitions/Ci" },
+            "ood_r2": { "$ref": "#/definitions/Ci" }
+          }
+        }
+      }
+    },
+    "Difference": {
+      "title": "Difference",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model", "vs", "metric", "estimate", "ci", "p"],
+      "properties": {
+        "model": { "type": "string" },
+        "vs": { "type": "string" },
+        "metric": { "type": "string" },
+        "estimate": { "type": "number" },
+        "ci": { "$ref": "#/definitions/Ci" },
+        "p": { "type": "number" }
+      }
+    },
+    "TestMetrics": {
+      "title": "TestMetrics",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mae", "rmse", "r2", "nmae", "dummy_mae", "degradation"],
+      "properties": {
+        "mae": { "type": "number" },
+        "rmse": { "type": "number" },
+        "r2": { "type": "number" },
+        "nmae": { "type": "number" },
+        "dummy_mae": { "type": "number" },
+        "degradation": { "type": ["number", "null"] }
+      }
+    },
+    "ValMetrics": {
+      "title": "ValMetrics",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mae", "rmse", "r2", "nmae"],
+      "properties": {
+        "mae": { "type": "number" },
+        "rmse": { "type": "number" },
+        "r2": { "type": "number" },
+        "nmae": { "type": "number" }
+      }
+    },
+    "Run": {
+      "title": "Run",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dataset",
+        "split",
+        "model",
+        "duplicate_of",
+        "n_fallback",
+        "coverage",
+        "test",
+        "worse_than_dummy",
+        "test_ci",
+        "val"
+      ],
+      "properties": {
+        "dataset": { "type": "string" },
+        "split": { "type": "string" },
+        "model": { "type": "string" },
+        "duplicate_of": { "type": ["string", "null"] },
+        "n_fallback": { "type": "integer", "minimum": 0 },
+        "coverage": { "type": "number", "minimum": 0, "maximum": 1 },
+        "test": { "$ref": "#/definitions/TestMetrics" },
+        "worse_than_dummy": {
+          "type": "boolean",
+          "description": "Test MAE above that of the train-mean dummy (test.dummy_mae)."
+        },
+        "test_ci": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "mae": { "$ref": "#/definitions/Ci" },
+            "rmse": { "$ref": "#/definitions/Ci" },
+            "r2": { "$ref": "#/definitions/Ci" },
+            "nmae": { "$ref": "#/definitions/Ci" },
+            "degradation": { "$ref": "#/definitions/Ci" }
+          }
+        },
+        "val": { "$ref": "#/definitions/ValMetrics" }
+      }
+    }
+  }
+}

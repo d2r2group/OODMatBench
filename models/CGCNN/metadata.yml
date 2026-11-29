@@ -1,0 +1,52 @@
+name: CGCNN
+input: structure
+submitted_by:
+  - name: Peter Schindler
+description: >-
+  Crystal Graph Convolutional Neural Network (Xie & Grossman 2018), PyTorch Geometric port of
+  txie-93/cgcnn (matches the original to 2e-6 with the same weights), Matbench v2019 settings.
+model_code: https://github.com/txie-93/cgcnn
+training_code:
+  location: hpc/CGCNN/
+  notes: scripts/train_cgcnn.py, Matbench v2019 settings
+paper: 10.1103/PhysRevLett.120.145301
+license: MIT
+date: 2026-11-23
+training_data:
+  external_data: false
+  declaration: none
+tuning: "none: settings of the Matbench cgcnnv2019 entry"
+config:
+  representation: "crystal graph: 12 nearest neighbours within 8 Å; 41 Gaussian distance features (step 0.2 Å)"
+  architecture: 4 convolutions, 64 atom / 32 hidden features, 1 hidden layer
+  training:
+    loss: MSE
+    target_scaling: standardized
+    optimizer: SGD, momentum 0.9
+    learning_rate: 0.02, ×0.1 at epoch 800
+    epochs: 1000
+    batch_size: 128
+  selection: best validation epoch (patience 500)
+  notes: PyTorch Geometric port of txie-93/cgcnn (matches the original to 2e-6 with the same weights)
+matbench:
+  reference: matbench_v0.1_cgcnnv2019
+  deviations: >-
+    y standardized with the full training set (ref. 500 random training samples); neighbours tied
+    at the 12th distance may be picked in a different order; a final training batch of exactly one
+    structure is dropped (BatchNorm cannot train on one sample); validation set = the split's 10 %
+    ID validation set (ref. 25 % of each outer training fold)
+n_params: 96641
+hardware: 1x NVIDIA L40S
+train_time: not recorded per run (metrics.json has the last job's time only; resumed runs span several jobs)
+predictions:
+  source: CGCNN.tar.gz results/cgcnn/<dataset>/<split>/seed17/preds_{train,val,test}.csv
+  id_mapping: mat_index as archived
+  y_std: none
+  train_set: zenodo
+  missing: none
+verified:
+  by: Peter Schindler
+  date: 2026-11-23
+  cells: all
+  max_abs_delta: 0.0
+  note: a maintainer's own run of hpc/CGCNN/

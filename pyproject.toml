@@ -1,0 +1,64 @@
+[project]
+name = "oodmatbench"
+version = "1.0.0b1"
+description = "Out-of-distribution benchmark for materials property prediction on Matbench, built on MatFold splits"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = [
+    "jsonschema>=4.23",
+    "pandas>=3.1.1",
+    "pyyaml>=6.0.4",
+]
+
+[project.scripts]
+oodmatbench = "oodmatbench.cli:main"
+
+[dependency-groups]
+dev = [
+    "matplotlib>=3.10",
+    "mypy>=1.13",
+    "pandas-stubs>=3.1.0.261029",
+    "pytest>=8",
+    "pytest-xdist>=3.6",
+    "ruff>=0.8",
+    "types-jsonschema>=4.26.0.20261006",
+    "types-pyyaml>=6.0.12.20261122",
+]
+
+[build-system]
+requires = ["uv_build>=0.11,<0.12"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "oodmatbench"
+module-root = ""
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["."]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "NPY", "PD", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+# Keep the legacy global-RNG seeding of the cluster runs: a Generator would change the random
+# streams behind the archived results.
+"hpc/**" = ["NPY002"]
+
+[tool.mypy]
+# hpc/ scripts run in their own cluster venvs (torch, PyG, TF) and are not type-checked here.
+files = ["oodmatbench", "tests"]
+python_version = "3.11"
+strict = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# One worker per CPU (pytest-xdist; `-n0` runs serially, e.g. to debug). `loadgroup` hands out
+# tests one by one in collection order (`load` sends each worker a block), so the `slow` tests,
+# collected first, start at once on separate workers. (`xdist_group` itself has no effect under
+# pytest 9.2 with xdist 3.8: it rewrites `item._nodeid`, which pytest no longer reads.)
+addopts = ["-ra", "--strict-markers", "-n", "auto", "--dist", "loadgroup"]
+markers = ["slow: takes seconds; collected first (conftest.py) so it starts early"]

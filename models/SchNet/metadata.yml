@@ -1,0 +1,48 @@
+name: SchNet
+input: structure
+submitted_by:
+  - name: Peter Schindler
+description: SchNet (Schuett et al. 2018), PyTorch Geometric, periodic neighbour list, Matbench kgcnn settings.
+model_code: https://github.com/atomistic-machine-learning/schnetpack
+training_code:
+  location: hpc/SchNet/
+  notes: scripts/train_schnet_pbc.py --protocol matbench
+paper: 10.1063/1.5019779
+license: MIT
+date: 2026-11-22
+training_data:
+  external_data: false
+  declaration: none
+tuning: "none: settings of the Matbench kgcnn entry"
+config:
+  representation: "crystal graph (periodic): all neighbours within 5 Å, no cap; 25 Gaussian distance features (σ 0.4 Å)"
+  architecture: 4 interactions, 128 hidden / filters, mean readout
+  training:
+    loss: MAE
+    target_scaling: standardized
+    optimizer: Adam
+    learning_rate: 5e-4, linear decay to 1e-5 after epoch 100 (mp_gap from 1e-4)
+    epochs: 800 (mp_gap 600)
+    batch_size: 32 (mp_gap 64)
+  selection: final epoch
+  notes: PyTorch Geometric (torch_geometric.nn.models.SchNet)
+matbench:
+  reference: matbench_v0.1_SchNet_kgcnn_v2.1.0
+  deviations: >-
+    128- instead of 64-dimensional input embedding; no [128, 64, 1] output MLP; the PyG CFConv
+    filters are multiplied by a cosine cutoff, which kgcnn v2.1.0 does not apply
+n_params: 298113
+hardware: 1x NVIDIA L40S
+train_time: runs.csv train_time_s (metrics.json elapsed_seconds, job wall time incl. data loading and graph building)
+predictions:
+  source: SchNet.tar.gz results/schnet_pbc/<dataset>/<split>/seed17/preds_{train,val,test}.csv
+  id_mapping: mat_index as archived
+  y_std: none
+  train_set: zenodo
+  missing: none
+verified:
+  by: Peter Schindler
+  date: 2026-11-22
+  cells: all
+  max_abs_delta: 0.0
+  note: a maintainer's own run of hpc/SchNet/

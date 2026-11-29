@@ -1,0 +1,54 @@
+# Tests on every push to main and every pull request: `make check` (ruff, mypy, pytest) and
+# `make sitecheck` (Prettier, svelte-check, vitest), then the Playwright smoke test of every route
+# of a site built for the GitHub Pages project URL (BASE_PATH=/OODMatBench). Pull requests that
+# change only models/ are submissions, checked by validate-submission.yml instead: their results/
+# are regenerated after the merge, so the committed-results tests would fail before it.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths-ignore: ["models/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+      - run: uv sync --locked
+      - run: make check
+
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      BASE_PATH: /OODMatBench
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: uv sync --locked
+      - run: make sitecheck
+      - name: Install Chromium for Playwright
+        working-directory: site
+        run: npx playwright install --with-deps chromium
+      - run: make sitesmoke
