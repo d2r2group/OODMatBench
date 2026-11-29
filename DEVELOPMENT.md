@@ -73,6 +73,9 @@ safe; `tests/test_ci.py` checks the workflow for it. `.github/workflows/test.yml
 requests that change only `models/` are left to the submission check), and `.github/workflows/deploy-site.yml`
 regenerates `results/` (`make results`), builds the site and deploys it to GitHub Pages on every push to `main`
 of the public repository, then commits the regenerated `results/` to `main` if they changed. All actions are pinned to commit SHAs.
+The site is served at the custom domain oodmatbench.org (`site/static/CNAME`; the domain itself is set in the
+repository's Pages settings, which makes `actions/configure-pages` return an empty base path, so the deployed
+build has no `/<repo>` prefix).
 
 ## Splits, targets and scoring
 
